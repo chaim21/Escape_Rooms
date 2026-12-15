@@ -1,7 +1,58 @@
-from fastapi import FastAPI
+from fastapi import FastAPI ,HTTPException
+from moodels import Team , Room
+import db
 
 
 app = FastAPI()
 
-@app.post("/rooms")
-def create_room(room)
+@app.get("/rooms/{room_id}")
+def get_room_by_id(room_id:int):
+    room = db.get_room_by_id_db(room_id)
+    if not room:
+        raise HTTPException(status_code=404,detail= {"success":False, "data":"room not found"})
+    return {"success":True, "data":room}
+
+@app.put("/rooms/{room_id}")
+def update_room(room_id:int,room:Room):
+    room1 = db.get_room_by_id_db(room_id)
+    if not room1:
+        raise HTTPException(status_code=404,detail= {"success":False, "data":"room not found"})
+    new_room = db.update_room_db(room_id,room)
+    return {"success":True, "data":new_room}
+
+@app.delete("/rooms/{room_id}")
+def delete_room(room_id:int):
+    room1 = db.get_room_by_id_db(room_id)
+    if not room1:
+        raise HTTPException(status_code=404,detail= {"success":False, "data":"room not found"})
+    new_room = db.delete_room_db(room_id)
+    return {"success":True, "data":new_room}
+
+@app.patch("/rooms/{room_id}/active")
+def change_room_active(room_id:int):
+    room1 = db.get_room_by_id_db(room_id)
+    if not room1:
+        raise HTTPException(status_code=404,detail= {"success":False, "data":"room not found"})
+    active = not bool(room1["is_active"])
+    new_room = db.change_active_db(room_id,active)
+    return {"success":True, "data":new_room}
+
+@app.post("/rooms",status_code=201)
+def create_room(room:Room):
+    r1 = db.add_room_db(room)
+    return {"success":True, "data":r1}
+
+@app.get("/rooms")
+def get_all_rooms():
+    rooms = db.get_all_rooms_db()
+    return {"success":True, "data":rooms}
+
+@app.get("/teams")
+def get_all_teams():
+    teams = db.get_all_teams_db()
+    return {"success":True, "data":teams}
+
+@app.post("/teams")
+def create_team(team:Team):
+    t1 = db.add_room_db(team)
+    return {"success":True, "data":t1}

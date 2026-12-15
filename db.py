@@ -84,3 +84,110 @@ def init_tables():
         conn.close()
 
 init_tables()
+
+def add_room_db(room):
+    try:
+        conn = get_connetion()
+        cur = conn.cursor()
+        cur.execute('''
+        INSERT INTO rooms(name,difficulty,duration_minutes,max_players)
+        VALUES (%s,%s,%s,%s)''',(room.name,room.difficulty,room.duration_minutes,room.max_players))
+        conn.commit()
+        return cur.lastrowid
+    except mysql.connector.Error:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+        conn.close()
+
+def get_all_rooms_db():
+    try:
+        conn = get_connetion()
+        cur = conn.cursor(dictionary=True)
+        cur.execute('''SELECT * FROM rooms''')
+        return cur.fetchall()
+    finally:
+        cur.close()
+        conn.close()
+
+def get_room_by_id_db(id):
+    try:
+        conn = get_connetion()
+        cur = conn.cursor(dictionary=True)
+        cur.execute('''SELECT * FROM rooms WHERE id = %s''',(id,))
+        return cur.fetchone()
+    finally:
+        cur.close()
+        conn.close()
+
+def update_room_db(id,room):
+    try:
+        conn = get_connetion()
+        cur = conn.cursor()
+        cur.execute('''UPDATE rooms SET name = %s, difficulty = %s, duration_minutes = %s, max_players = %s WHERE id = %s''',(room.name,room.difficulty,room.duration_minutes,room.max_players,id))
+        conn.commit()
+        cur.execute("SELECT * FROM rooms WHERE id = %s",(id,))
+        return cur.fetchone()
+    except mysql.connector.Error:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+        conn.close()
+
+def delete_room_db(id):
+    try:
+        conn = get_connetion()
+        cur = conn.cursor()
+        cur.execute("DELETE FROM rooms WHERE id = %s",(id,))
+        conn.commit()
+        if cur.rowcount == 1:
+            return "Successfully deleted"
+    except mysql.connector.Error:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+        conn.close()
+    
+def change_active_db(id,active):
+    try:
+        conn = get_connetion()
+        cur = conn.cursor(dictionary=True)
+        cur.execute("UPDATE rooms SET is_active = %s WHERE id = %s",(active,id))
+        conn.commit()
+        cur.execute("SELECT * FROM rooms WHERE id = %s",(id,))
+        return cur.fetchone()
+    except mysql.connector.Error:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+        conn.close()
+
+def get_all_teams_db():
+    try:
+        conn = get_connetion()
+        cur = conn.cursor(dictionary=True)
+        cur.execute('''SELECT * FROM teams''')
+        return cur.fetchall()
+    finally:
+        cur.close()
+        conn.close()
+
+def add_team_db(team):
+    try:
+        conn = get_connetion()
+        cur = conn.cursor()
+        cur.execute('''
+        INSERT INTO teams (name,players_count)
+        VALUES (%s,%s)''',(team.name,team.players_count))
+        conn.commit()
+        return cur.lastrowid
+    except mysql.connector.Error:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+        conn.close()
