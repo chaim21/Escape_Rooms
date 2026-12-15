@@ -191,3 +191,53 @@ def add_team_db(team):
     finally:
         cur.close()
         conn.close()
+
+def get_team_by_id_db(id):
+    try:
+        conn = get_connetion()
+        cur = conn.cursor(dictionary=True)
+        cur.execute('''SELECT * FROM teams WHERE id = %s''',(id,))
+        return cur.fetchone()
+    finally:
+        cur.close()
+        conn.close()   
+
+def delete_team_db(id):
+    try:
+        conn = get_connetion()
+        cur = conn.cursor()
+        cur.execute("DELETE FROM teams WHERE id = %s",(id,))
+        conn.commit()
+        if cur.rowcount == 1:
+            return "Successfully deleted"
+    except mysql.connector.Error:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+        conn.close()
+
+def update_team_db(id,data):
+    try:
+        conn = get_connetion()
+        cur = conn.cursor()
+        cur.execute('UPDATE teams SET name = %s, players_count = %s WHERE id = %s',(data.name,data.players_count))
+        conn.commit()
+        cur.execute("SELECT * FROM teams WHERE id = %s",(id,))
+        return cur.fetchone()
+    except mysql.connector.Error:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+        conn.close()
+
+def get_all_puzzles_db():
+    try:
+        conn = get_connetion()
+        cur = conn.cursor(dictionary=True)
+        cur.execute('''SELECT * FROM puzzles''')
+        return cur.fetchall()
+    finally:
+        cur.close()
+        conn.close()
