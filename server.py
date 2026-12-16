@@ -167,4 +167,17 @@ def cancel_booking(id:int):
     d = db.cancel_booking_db(booking["id"])
     return {"success":True, "data":d}
 
+#game
+@app.post("/bookings/{booking_id}/start")
+def create_game(booking_id:int):
+    found = db.get_booking_by_id_db(booking_id)
+    if not found:
+        raise HTTPException(status_code=404,detail= {"success":False, "data":"booking not found"})
+    d = db.strat_game_db(booking_id)
+    return {"success":True, "data":d}
 
+#game
+@app.post("/games/{game_id}/puzzles/{puzzle_id}/answer")
+def get_answer(game_id:int,puzzle_id:int):
+    ...
+    

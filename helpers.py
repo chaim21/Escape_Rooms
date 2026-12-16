@@ -36,4 +36,3 @@ def is_valid_cancel(time):
         return False
     return True
 
-    

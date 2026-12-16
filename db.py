@@ -141,8 +141,8 @@ def delete_room_db(id):
         conn = get_connetion()
         cur = conn.cursor()
         cur.execute("DELETE FROM rooms WHERE id = %s",(id,))
-        cur.execute("DELETE FROM puzzles WHERE room_id = %s",(id,))
-        cur.execute("DELETE FROM bookings WHERE room_id = %s",(id,))
+        # cur.execute("DELETE FROM puzzles WHERE room_id = %s",(id,))
+        # cur.execute("DELETE FROM bookings WHERE room_id = %s",(id,))
         conn.commit()
         if cur.rowcount == 1:
             return "Successfully deleted"
@@ -371,6 +371,22 @@ def get_all_active_bookings_db_by_team(id):
         cur = conn.cursor(dictionary=True)
         cur.execute('''SELECT * FROM bookings WHERE team_id = %s and status = %s ''',(id,"OPEN"))
         return cur.fetchall()
+    finally:
+        cur.close()
+        conn.close()
+
+def strat_game_db(booking_id):
+    try:
+        conn = get_connetion()
+        cur = conn.cursor()
+        cur.execute('''
+        INSERT INTO games(booking_id,status,time_used,hints_used,mistakes,solved_count,score)
+        VALUES (%s,%s)''',(booking_id,"IN_PROGRESS",0,0,0,0,0))
+        conn.commit()
+        return cur.lastrowid
+    except mysql.connector.Error:
+        conn.rollback()
+        raise
     finally:
         cur.close()
         conn.close()
