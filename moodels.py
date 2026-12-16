@@ -10,3 +10,9 @@ class Room(BaseModel):
 class Team(BaseModel):
     name:str = Field(min_length=1)
     players_count:int = Field(gt=0)
+
+class Puzzle(BaseModel):
+    question:str = Field(min_length=5)
+    answer:str = Field(min_length=1)
+    puzzle_type:str = Literal["TEXT","NUMBER"]
+    hint:str = Field(min_length=5)

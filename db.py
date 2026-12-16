@@ -124,7 +124,7 @@ def get_room_by_id_db(id):
 def update_room_db(id,room):
     try:
         conn = get_connetion()
-        cur = conn.cursor()
+        cur = conn.cursor(dictionary=True)
         cur.execute('''UPDATE rooms SET name = %s, difficulty = %s, duration_minutes = %s, max_players = %s WHERE id = %s''',(room.name,room.difficulty,room.duration_minutes,room.max_players,id))
         conn.commit()
         cur.execute("SELECT * FROM rooms WHERE id = %s",(id,))
@@ -141,6 +141,8 @@ def delete_room_db(id):
         conn = get_connetion()
         cur = conn.cursor()
         cur.execute("DELETE FROM rooms WHERE id = %s",(id,))
+        cur.execute("DELETE FROM puzzles WHERE room_id = %s",(id,))
+        cur.execute("DELETE FROM bookings WHERE room_id = %s",(id,))
         conn.commit()
         if cur.rowcount == 1:
             return "Successfully deleted"
@@ -220,8 +222,8 @@ def delete_team_db(id):
 def update_team_db(id,data):
     try:
         conn = get_connetion()
-        cur = conn.cursor()
-        cur.execute('UPDATE teams SET name = %s, players_count = %s WHERE id = %s',(data.name,data.players_count))
+        cur = conn.cursor(dictionary=True)
+        cur.execute('UPDATE teams SET name = %s, players_count = %s WHERE id = %s',(data.name,data.players_count,id))
         conn.commit()
         cur.execute("SELECT * FROM teams WHERE id = %s",(id,))
         return cur.fetchone()
@@ -238,6 +240,64 @@ def get_all_puzzles_db():
         cur = conn.cursor(dictionary=True)
         cur.execute('''SELECT * FROM puzzles''')
         return cur.fetchall()
+    finally:
+        cur.close()
+        conn.close()
+
+def get_puzzle_by_id_db(id,val):
+    try:
+        conn = get_connetion()
+        cur = conn.cursor(dictionary=True)
+        cur.execute(f'''SELECT * FROM puzzles WHERE {val} = {id}''')
+        return cur.fetchall()
+    finally:
+        cur.close()
+        conn.close()
+
+def add_puzzle_db(puzzle,room_id):
+    try:
+        conn = get_connetion()
+        cur = conn.cursor(dictionary=True)
+        cur.execute('''
+        INSERT INTO puzzles (room_id,question,answer,puzzle_type,hint)
+        VALUES (%s,%s,%s,%s,%s)''',(room_id,puzzle.question,puzzle.answer,puzzle.puzzle_type,puzzle.hint))
+        conn.commit()
+        i =  cur.lastrowid
+        cur.execute("SELECT * FROM puzzles WHERE id = %s",(i,))
+        return cur.fetchone()
+    except mysql.connector.Error:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+        conn.close()
+
+def update_puzzle_db(puzzle,id):
+    try:
+        conn = get_connetion()
+        cur = conn.cursor()
+        cur.execute('UPDATE puzzles SET question = %s, answer = %s, puzzle_type = %s, hint = %s WHERE id = %s',(puzzle.question,puzzle.answer,puzzle.puzzle_type,puzzle.hint,id))
+        conn.commit()
+        cur.execute("SELECT * FROM puzzles WHERE id = %s",(id,))
+        return cur.fetchone()
+    except mysql.connector.Error:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+        conn.close()
+
+def delete_puzzle_db(id):
+    try:
+        conn = get_connetion()
+        cur = conn.cursor()
+        cur.execute("DELETE FROM puzzles WHERE id = %s",(id,))
+        conn.commit()
+        if cur.rowcount == 1:
+            return "Successfully deleted"
+    except mysql.connector.Error:
+        conn.rollback()
+        raise
     finally:
         cur.close()
         conn.close()
