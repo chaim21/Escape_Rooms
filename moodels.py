@@ -1,5 +1,6 @@
 from pydantic import BaseModel , Field
 from typing import Literal
+from datetime import datetime
 
 class Room(BaseModel):
     name:str = Field(min_length=1)
@@ -16,3 +17,8 @@ class Puzzle(BaseModel):
     answer:str = Field(min_length=1)
     puzzle_type:str = Literal["TEXT","NUMBER"]
     hint:str = Field(min_length=5)
+
+class Booking(BaseModel):
+    room_id: int = Field(gt=0)
+    team_id: int = Field(gt=0)
+    start_time: datetime

@@ -1,7 +1,7 @@
-from fastapi import FastAPI ,HTTPException
-from moodels import Team , Room ,Puzzle
+from fastapi import FastAPI ,HTTPException , status
+from moodels import Team , Room ,Puzzle , Booking
 import db
-
+from helpers import is_valid_booking , is_valid_cancel
 app = FastAPI()
 
 #rooms
@@ -11,6 +11,7 @@ def get_room_by_id(room_id:int):
     if not room:
         raise HTTPException(status_code=404,detail= {"success":False, "data":"room not found"})
     return {"success":True, "data":room}
+
 #rooms
 @app.put("/rooms/{room_id}")
 def update_room(room_id:int,room:Room):
@@ -26,6 +27,9 @@ def delete_room(room_id:int):
     room1 = db.get_room_by_id_db(room_id)
     if not room1:
         raise HTTPException(status_code=404,detail= {"success":False, "data":"room not found"})
+    booking = db.get_all_active_bookings_db(room_id)
+    if booking:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail= {"success":False, "data":"This room has active bookings."})
     new_room = db.delete_room_db(room_id)
     return {"success":True, "data":new_room}
 
@@ -62,17 +66,11 @@ def delete_team(team_id:int):
     t1 = db.get_team_by_id_db(team_id)
     if not t1:
         raise HTTPException(status_code=404,detail= {"success":False, "data":"team not found"})
+    t2 = db.get_all_active_bookings_db_by_team(team_id)
+    if t2:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail= {"success":False, "data":"This team has active bookings."})
     d = db.delete_team_db(team_id)
     return {"success":True, "data":d}
-
-# #puzzles
-# @app.get("rooms/{room_id}/puzzles")
-# def get_all_puzzles(room_id:int):
-#     room = db.get_room_by_id_db(room_id)
-#     if not room:
-#         raise HTTPException(status_code=404,detail= {"success":False, "data":"room not found"})
-#     data = db.get_puzzle_by_id_db(room_id,"room_id")
-#     return {"success":True, "data":data}
 
 #puzzles
 @app.post("/rooms/{room_id}/puzzles")
@@ -134,4 +132,39 @@ def get_all_teams():
 def create_team(team:Team):
     t1 = db.add_team_db(team)
     return {"success":True, "data":t1}
+
+#bookings
+@app.get("/bookings")
+def get_all_bookings():
+    data = db.get_all_bookings_db()
+    return {"success":True, "data":data}
+
+#bookings
+@app.post("/bookings")
+def create_booking(booking:Booking):
+    valid , msg = is_valid_booking(booking)
+    if not valid:
+        raise HTTPException(status_code=404,detail= {"success":False, "data":msg})
+    b = db.add_booking_db(booking)
+    return {"success":True, "data":b}
+
+#bookings
+@app.get("/bookings/{id}")
+def get_booking_by_id(id:int):
+    booking = db.get_booking_by_id_db(id)
+    if not booking:
+        raise HTTPException(status_code=404,detail= {"success":False, "data":"booking not found"})
+    return {"success":True, "data":booking}
+
+#bookings
+@app.patch("/bookings/{id}/cancel")
+def cancel_booking(id:int):
+    booking = db.get_booking_by_id_db(id)
+    if not booking:
+        raise HTTPException(status_code=404,detail= {"success":False, "data":"booking not found"})
+    if not is_valid_cancel(booking["start_time"]):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail= {"success":False, "data":"An order that has already begun cannot be cancelled."})
+    d = db.cancel_booking_db(booking["id"])
+    return {"success":True, "data":d}
+
 

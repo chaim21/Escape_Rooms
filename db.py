@@ -301,3 +301,76 @@ def delete_puzzle_db(id):
     finally:
         cur.close()
         conn.close()
+
+def get_all_bookings_db():
+    try:
+        conn = get_connetion()
+        cur = conn.cursor(dictionary=True)
+        cur.execute('''SELECT * FROM bookings''')
+        return cur.fetchall()
+    finally:
+        cur.close()
+        conn.close()
+
+def get_all_active_bookings_db(id):
+    try:
+        conn = get_connetion()
+        cur = conn.cursor(dictionary=True)
+        cur.execute('''SELECT * FROM bookings WHERE room_id = %s and status = %s ''',(id,"OPEN"))
+        return cur.fetchall()
+    finally:
+        cur.close()
+        conn.close()
+
+def get_booking_by_id_db(id):
+    try:
+        conn = get_connetion()
+        cur = conn.cursor(dictionary=True)
+        cur.execute('''SELECT * FROM bookings WHERE id = %s''',(id,))
+        return cur.fetchone()
+    finally:
+        cur.close()
+        conn.close()
+
+def add_booking_db(booking):
+    try:
+        conn = get_connetion()
+        cur = conn.cursor(dictionary=True)
+        cur.execute('''
+        INSERT INTO bookings (room_id,team_id,start_time,status)
+        VALUES (%s,%s,%s,%s)''',(booking.room_id,booking.team_id,booking.start_time,"OPEN"))
+        conn.commit()
+        i =  cur.lastrowid
+        cur.execute("SELECT * FROM bookings WHERE id = %s",(i,))
+        return cur.fetchone()
+    except mysql.connector.Error:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+        conn.close()
+
+def cancel_booking_db(id):
+    try:
+        conn = get_connetion()
+        cur = conn.cursor(dictionary=True)
+        cur.execute('UPDATE bookings SET status = %s WHERE id = %s',("CANCELLED",id))
+        conn.commit()
+        cur.execute("SELECT * FROM bookings WHERE id = %s",(id,))
+        return cur.fetchone()
+    except mysql.connector.Error:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+        conn.close()
+
+def get_all_active_bookings_db_by_team(id):
+    try:
+        conn = get_connetion()
+        cur = conn.cursor(dictionary=True)
+        cur.execute('''SELECT * FROM bookings WHERE team_id = %s and status = %s ''',(id,"OPEN"))
+        return cur.fetchall()
+    finally:
+        cur.close()
+        conn.close()
